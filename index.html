@@ -734,6 +734,35 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 @media (max-width: 520px) { .dock { gap: 0; } .dock .dock__btn { font-size: 0.82rem; gap: 0.3rem; padding: 0 0.1rem; } .dock .dock__btn .ico { width: 1rem; height: 1rem; } }
 @media print { .site-header, .dock, .progress, .cursor, .site-footer, .comments, .letter { display: none !important; } body { background: #fff; } }
 
+/* ---- পরিচিতি: ইন্টারেক্টিভ ছবি ও বিষয় ---- */
+.about { display: grid; gap: clamp(2rem, 5vw, 3.2rem); }
+.about-hero { display: grid; grid-template-columns: minmax(0, 13rem) 1fr; gap: clamp(1.5rem, 5vw, 3rem); align-items: center; }
+.portrait { position: relative; width: 100%; aspect-ratio: 4 / 5; perspective: 900px; margin: 0 0.9rem 0.9rem 0; -webkit-tap-highlight-color: transparent; }
+.portrait__frame { position: absolute; inset: 0; border: 1.5px solid var(--olive); border-radius: var(--radius); transform: translate(0.9rem, 0.9rem); transition: transform var(--t-med) var(--ease-out); }
+.portrait:hover .portrait__frame { transform: translate(0.45rem, 0.45rem); }
+.portrait__card { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius); background: var(--paper-3); box-shadow: 0 18px 40px -22px rgba(38, 37, 31, 0.55); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 160ms ease-out; }
+.portrait.is-idle .portrait__card { transition: transform 700ms var(--ease-out); }
+.portrait__mono { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 5rem; color: var(--olive); }
+.portrait img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(0.12) saturate(0.92); transition: filter var(--t-med), transform 900ms var(--ease-out); }
+.portrait:hover img { filter: none; transform: scale(1.035); }
+.portrait__shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: soft-light; background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.35), transparent 55%); transition: opacity var(--t-med); }
+.portrait:hover .portrait__shine { opacity: 1; }
+.portrait__tag { position: absolute; left: -0.6rem; bottom: 1.4rem; z-index: 2; padding: 0.4rem 0.8rem; background: var(--ink); color: var(--paper); font: 600 0.85rem/1.3 var(--sans); border-radius: 2px; transform: rotate(-3deg); box-shadow: 0 8px 18px -8px rgba(38, 37, 31, 0.6); }
+.about-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; margin-bottom: 1rem; }
+.about-id strong { font-family: var(--display); font-weight: 400; font-size: var(--step-1); }
+.about-id span { font: 600 0.85rem var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--olive); }
+.about-lead { font-size: var(--step-1); line-height: 1.7; color: var(--ink); }
+.topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.chip { padding: 0.45rem 1.05rem; border: 1px solid var(--rule-2); border-radius: 999px; background: transparent; color: var(--ink); font: 500 var(--step--1) var(--sans); cursor: pointer; transition: background var(--t-med), color var(--t-med), border-color var(--t-med), transform 150ms; }
+.chip:hover { border-color: var(--olive); transform: translateY(-1px); }
+.chip[aria-pressed='true'] { background: var(--olive); border-color: var(--olive); color: var(--paper); }
+.topic-panel { min-height: 4.8rem; margin-top: 1rem; padding: 1.05rem 1.3rem; border-left: 3px solid var(--olive); border-radius: 0 var(--radius) var(--radius) 0; background: var(--olive-wash); color: var(--ink-2); line-height: 1.8; }
+.topic-panel.is-swap { animation: aboutSwap 450ms var(--ease-out); }
+@keyframes aboutSwap { from { opacity: 0; transform: translateY(6px); } }
+.about-pull { margin: 0.5rem 0; padding-left: 1.3rem; border-left: 3px solid var(--olive); font-family: var(--display); font-size: var(--step-2); line-height: 1.45; color: var(--olive-deep); text-wrap: balance; }
+.about-sign { margin-top: 0.5rem; padding-top: 1.2rem; border-top: 1px solid var(--rule-2); white-space: pre-line; font-family: var(--display); font-size: var(--step-1); color: var(--olive-deep); line-height: 1.5; }
+@media (max-width: 640px) { .about-hero { grid-template-columns: 1fr; } .portrait { max-width: 14rem; } }
+@media (prefers-reduced-motion: reduce) { .portrait__card, .portrait img, .portrait__frame, .topic-panel.is-swap { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
@@ -1945,14 +1974,88 @@ async function categoriesView(view, ctx) {
 }
 
 route(/^\/about$/, aboutView);
+
+/* পরিচিতি পাতার ছবি ও বিষয়গুলো এখান থেকে বদলান */
+const ABOUT_EXTRA = {
+  PHOTO: '/abrar.jpg',                 // index.html-এর পাশে রাখা ছবি, অথবা পূর্ণ লিংক
+  NAME: 'আবরার হাসান সানিম',
+  ROLE: 'Founder & Author',
+  TOPICS: [
+    ['অর্থনীতি', 'কে লাভ করছে, কে দাম দিচ্ছে — সংখ্যার আড়ালের মানুষগুলোকে দেখার চেষ্টা।'],
+    ['ব্যবসা', 'একটা প্রতিষ্ঠান কেন টিকে থাকে আর কেন ভেঙে পড়ে — কৌশল আর সিদ্ধান্তের গল্প।'],
+    ['প্রযুক্তি', 'প্রযুক্তি আমাদের সময়, মনোযোগ আর সম্পর্ক কীভাবে বদলে দিচ্ছে।'],
+    ['ইতিহাস', 'অতীত শুধু ঘটনার তালিকা নয় — আজকের ব্যাখ্যা তার ওপর কতটা দাঁড়িয়ে, সেটা খোঁজা।'],
+    ['সাহিত্য', 'গল্প, কবিতা আর স্মৃতির ভেতর দিয়ে সমাজকে অন্যভাবে পড়া।'],
+    ['সমাজ', 'কার কণ্ঠ আলোচনায় নেই — সেই প্রশ্ন দিয়ে শুরু।']
+  ]
+};
+
 function aboutView(view) {
   setMeta({ title: 'পরিচিতি', description: CONFIG.DESCRIPTION });
-  view.append(h('div', { class: 'container container--narrow', style: { paddingBottom: 'clamp(3rem,8vw,6rem)' } },
+
+  // Admin → সেটিংস থেকে বদলানো লেখাও কাজ করবে: প্রথমটা lead, শেষের "—" লাইনটা সই, তার আগেরটা pull-quote
+  const paras = CONFIG.ABOUT.slice();
+  const sig = paras.length && /^\s*[—–-]/.test(paras[paras.length - 1]) ? paras.pop() : null;
+  const pull = paras.length >= 4 ? paras.pop() : null;
+  const lead = paras.shift();
+
+  // ছবি (লোড না হলে নামের প্রথম অক্ষর দেখাবে)
+  const img = h('img', { src: ABOUT_EXTRA.PHOTO, alt: '', width: 640, height: 800, decoding: 'async', fetchpriority: 'high' });
+  img.addEventListener('error', () => img.remove());
+  const shine = h('div', { class: 'portrait__shine', 'aria-hidden': 'true' });
+  const card = h('div', { class: 'portrait__card' },
+    h('div', { class: 'portrait__mono', 'aria-hidden': 'true', text: ABOUT_EXTRA.NAME.trim().charAt(0) }), img, shine);
+  const portrait = h('div', { class: 'portrait is-idle', role: 'img', 'aria-label': ABOUT_EXTRA.NAME },
+    h('div', { class: 'portrait__frame', 'aria-hidden': 'true' }), card,
+    h('span', { class: 'portrait__tag', text: ABOUT_EXTRA.ROLE }));
+
+  if (!reducedMotion()) {
+    portrait.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = portrait.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      portrait.classList.remove('is-idle');
+      card.style.setProperty('--rx', ((0.5 - y) * 9).toFixed(2) + 'deg');
+      card.style.setProperty('--ry', ((x - 0.5) * 11).toFixed(2) + 'deg');
+      shine.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      shine.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    });
+    portrait.addEventListener('pointerleave', () => {
+      portrait.classList.add('is-idle');
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+    });
+  }
+
+  // বিষয়ের chips
+  const panel = h('p', { class: 'topic-panel', 'aria-live': 'polite', text: 'একটি বিষয় বেছে নিন — এখানে কীভাবে দেখতে চাই, তার ছোট্ট ইঙ্গিত পাবেন।' });
+  const chips = ABOUT_EXTRA.TOPICS.map(([name], i) => h('button', {
+    class: 'chip', type: 'button', 'aria-pressed': 'false',
+    onClick: () => {
+      chips.forEach((c, j) => c.setAttribute('aria-pressed', String(i === j)));
+      panel.classList.remove('is-swap'); void panel.offsetWidth; panel.classList.add('is-swap');
+      panel.textContent = ABOUT_EXTRA.TOPICS[i][1];
+    }
+  }, name));
+
+  view.append(h('div', { class: 'container container--narrow about', style: { paddingBottom: 'clamp(3rem,8vw,6rem)' } },
     h('header', { class: 'page-head' }, h('span', { class: 'eyebrow', text: 'পরিচিতি' }), h('h1', { text: `${CONFIG.SITE_NAME} সম্পর্কে` }), h('p', { text: CONFIG.TAGLINE })),
-    h('div', { class: 'prose' }, ...CONFIG.ABOUT.map((p) => h('p', { lang: langOf(p), text: p }))),
-    h('div', { class: 'row', style: { marginTop: '2.5rem' } },
+    h('section', { class: 'about-hero' },
+      portrait,
+      h('div', null,
+        h('div', { class: 'about-id' }, h('strong', { text: ABOUT_EXTRA.NAME }), h('span', { text: ABOUT_EXTRA.ROLE })),
+        lead && h('p', { class: 'about-lead', lang: langOf(lead), text: lead }))),
+    h('section', { class: 'reveal' },
+      h('span', { class: 'eyebrow', text: 'যেসব বিষয় নিয়ে লিখি' }),
+      h('div', { class: 'topics' }, chips), panel),
+    h('div', { class: 'prose' }, ...paras.map((p) => h('p', { class: 'reveal', lang: langOf(p), text: p }))),
+    pull && h('blockquote', { class: 'about-pull reveal', lang: langOf(pull), text: pull }),
+    sig && h('p', { class: 'about-sign reveal', lang: 'bn', text: sig }),
+    h('div', { class: 'row', style: { marginTop: '1rem' } },
       h('button', { class: 'btn', type: 'button', onClick: () => openSubscribe({ source: 'about' }) }, 'নতুন লেখা ইমেইলে পান'),
       h('a', { class: 'btn btn--ghost', href: `mailto:${CONFIG.CONTACT_EMAIL}` }, 'সম্পাদককে লিখুন'))));
+
+  initReveals(view);
 }
 
 route(/^\/privacy$/, privacyView);
